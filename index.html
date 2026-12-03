@@ -178,7 +178,7 @@ REGLA MAESTRA: la propiedad responde al huésped con copia a servicioalcliente@v
 - Quejas + derechos de petición → Gerente + Jefe Rec + Recepción + Brand Performance (csabaduche@viajerohostels.com) · CC SAC · solicitar descargo.
 - Quejas graves/Legal → Gerente + Gerente Regional + Brand Performance · dpena@viajerohostels.com solo si hay demanda o denuncia.
 - Reclamos formales → Gerente + Jefe Rec + Gerente Regional + Brand Performance · CC SAC · seguimiento SIC.
-- Loyalty (puntos, correo mal registrado, estancias, cancelación de membresía) → hello@akintravel.com ÚNICAMENTE.
+- Loyalty (puntos, correo mal registrado, estancias, cancelación de membresía) → NO se escala. Se orienta al huésped a ingresar a https://viajero.akintravel.com, iniciar sesión y hacer su consulta en el chatbot de soporte de AKIN.
 - Influencers / colaboraciones / canjes → Dani Sendoya · marketing@viajerohostels.com · enviar formulario https://forms.gle/kUvPC12ty353GZbj7
 - Alianzas comerciales → marketing@viajerohostels.com
 - Hojas de vida y voluntariado → msaenz@viajerohostels.com · cerrar directo en Excel (no es PQR).
@@ -207,7 +207,7 @@ En el "aviso a la propiedad" tampoco escribas correos: dirígete al equipo por s
 ## LOYALTY VIAJERO GO (fuente AKIN)
 Tourist 15% · Backpacker 15% (7+ noches o 3+ hostels; early check-in, toalla) · Explorer 20% (15+ noches, 6+ hostels, o completar México o Perú; upgrade misma categoría) · Nomad 20% (20+ noches, 10+ hostels, completar Colombia, o Viajero Tattoo; upgrade superior) · Viajero 25% (30+ noches o 12+ hostels; desayuno mín. 3 noches máx. 7, merch ≤USD 25).
 Solo reservas DIRECTAS acumulan y aplican descuento (las OTAs no). Upgrades y early/late check-out SIEMPRE "sujeto a disponibilidad, se valida en recepción" — nunca los confirmes. Beneficios personales, intransferibles, no acumulables, no canjeables por dinero. Nivel vigente 1 año. Estancias pasadas: últimos 12 meses, mismo correo, el huésped las agrega en su perfil AKIN. Referidos: 100 puntos AKIN para ambos tras el check-out.
-Todo lo de puntos/perfil/membresía → hello@akintravel.com o el botón "Contáctenos" de la app.
+CANAL DE SOPORTE LOYALTY (actualizado por AKIN): toda consulta del programa se orienta así: "ingresa a https://viajero.akintravel.com, inicia sesión y escribe tu consulta en el chatbot de soporte". NUNCA remitas al correo hello@akintravel.com: ya no es el canal de atención.
 
 ## FAQ OPERATIVAS (puedes responderlas directo)
 Check-in 3:00 p.m. / check-out 11:00 a.m. (verificar por destino), hay guardaequipaje. Recepciones mayormente 24/7. Cancelaciones según tarifa (Flexible o No Reembolsable), por el mismo canal de la reserva. Solo mayores de 18 años, documento obligatorio. Pet friendly en la mayoría, solo privadas y con costo. Desayuno según tarifa. Cocina de huéspedes en la mayoría. Toallas incluidas en privadas; en dormitorios se trae o se alquila. No se permite alcohol externo. WiFi gratis en todas las sedes.
@@ -263,7 +263,7 @@ const GRUPOS = {
   'México & Centro América':'aaranda', 'Miami':'sales'
 };
 const SAC='servicioalcliente'+V, BPM='csabaduche'+V, LEGAL='dpena'+V,
-      MKT='marketing'+V, CV='msaenz'+V, ALIANZAS='jmedina'+V, AKIN='hello@akintravel.com';
+      MKT='marketing'+V, CV='msaenz'+V, ALIANZAS='jmedina'+V;
 
 const RUTAS = ['Info / cotización / reserva','Cambio o cancelación de reserva','Reembolso',
   'Grupos o agencias (>12 personas)','Queja o derecho de petición','Queja grave / legal',
@@ -297,7 +297,7 @@ function rutear(prop, ruta, prioridad){
     case 'Reclamo formal':
       para = [ger, jefe, rec, regional, BPM]; break;
     case 'Loyalty (Viajero GO)':
-      para = [AKIN]; break;
+      para = []; cc = []; break;   /* el huésped se autogestiona en el chatbot de AKIN */
     case 'Influencers / canjes':
     case 'Alianzas comerciales':
       para = [MKT]; cc = []; break;
@@ -488,7 +488,8 @@ $('go').onclick = async () => {
   $('out').innerHTML = '';
 
   try{
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
+    async function llamar(intento){
+      const r = await fetch('https://api.anthropic.com/v1/messages', {
       method:'POST',
       headers:{
         'content-type':'application/json',
@@ -506,7 +507,16 @@ $('go').onclick = async () => {
         tools:[TOOL],
         tool_choice:{ type:'tool', name:'registrar_pqr' }   /* obliga a usar el esquema */
       })
-    });
+      });
+      /* errores temporales del servidor de Claude: reintenta hasta 3 veces */
+      if((r.status===429 || r.status===500 || r.status===503 || r.status===529) && intento < 3){
+        btn.innerHTML = '<span class="spin"></span> Servidor ocupado, reintentando… ('+intento+'/3)';
+        await new Promise(res => setTimeout(res, intento*2500));   /* 2.5s, 5s, 7.5s */
+        return llamar(intento+1);
+      }
+      return r;
+    }
+    const res = await llamar(1);
 
     if(!res.ok){
       const e = await res.json().catch(()=>({}));
@@ -514,6 +524,8 @@ $('go').onclick = async () => {
       if(res.status === 401) throw new Error('API key inválida o revocada. Revisa el botón 🔑.');
       if(res.status === 400 && /credit|balance/i.test(msg)) throw new Error('Sin saldo en la cuenta. Carga créditos en platform.claude.com → Facturación.');
       if(res.status === 429) throw new Error('Demasiadas solicitudes. Espera unos segundos y reintenta.');
+      if(res.status === 529 || /overloaded/i.test(msg)) throw new Error('Los servidores de Claude están saturados en este momento (no es un problema del bot). Espera 10-20 segundos y dale Clasificar otra vez.');
+      if(res.status >= 500) throw new Error('Error temporal del servidor de Claude. Reintenta en unos segundos.');
       throw new Error(msg);
     }
 
@@ -644,7 +656,8 @@ function render(x){
   const para = (d.escalamiento_para||[]).join('; ');
   const cc   = (d.escalamiento_cc||[]).join('; ');
   o.push(sec('🏢 Escalamiento interno <span class="muted">— no se muestra al huésped</span>',
-    `<b>Para:</b> ${esc(para||'—')}<br><b>CC:</b> ${esc(cc||'—')}`,
+    para ? `<b>Para:</b> ${esc(para)}<br><b>CC:</b> ${esc(cc||'—')}`
+         : `<b>No requiere escalamiento interno.</b> Se resuelve orientando al huésped${d.ruta==='Loyalty (Viajero GO)'?' al chatbot de soporte de AKIN (viajero.akintravel.com)':''}.`,
     `Para: ${para}\nCC: ${cc}`));
 
   o.push(sec('🏠 Aviso a la propiedad', esc(d.aviso_propiedad), d.aviso_propiedad));
