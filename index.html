@@ -217,15 +217,22 @@ Cómo clasificarlo:
 - Si el huésped pregunta por el cobro o pide explicación → Petición · categoría "Facturación / Pagos" · ruta "Info / cotización / reserva".
 - Si se queja del cobro → Queja · "Facturación / Pagos" · ruta "Queja o derecho de petición".
 - Si exige devolución o lo reclama formalmente → Reclamo · "Facturación / Pagos" · ruta "Reclamo formal" (seguimiento SIC).
+CORREO COMPLETO: el equipo pega el correo entero (encabezados De/Para/Fecha, firma, hilos anteriores, confirmaciones reenviadas). Lee TODO, pero decide solo por lo que escribe el HUÉSPED. Marca tema_iva=true únicamente si el huésped habla del cobro del IVA; si "IVA" solo aparece en una factura o confirmación reenviada, tema_iva=false. Igual con menciona_cancelar.
 CUÁNDO SE ACTIVA (PRIORIDAD ALTA): si el correo menciona IVA, VAT, impuesto, tax, "cobro extra/adicional" o un error de tipeo evidente (ej. "uva", "iba", "iva") en una propiedad de Colombia, ESTE BLOQUE MANDA sobre cualquier otra plantilla, aunque el huésped mezcle el tema con una cancelación, un cambio o una queja.
 Casos combinados (ej. "cancelaré mi reserva porque me cobraron IVA"):
 - Clasifica por la causa raíz: categoría "Facturación / Pagos". Tipo: Queja si solo expresa molestia; Reclamo si exige devolución o anuncia que cancela por el cobro.
-- La respuesta = texto aprobado completo + UN párrafo corto al final: "Si decides cancelar tu reserva, la gestión se realizará según la política tarifaria con la que fue realizada (Flexible o No Reembolsable). Si nos compartes tu número de reserva, coordinaremos directamente con el equipo de la propiedad y te acompañaremos en el proceso." No prometas reembolso del IVA en ningún caso.
+- Además del texto aprobado literal y el párrafo de acompañamiento, agrega al final: "Si decides cancelar tu reserva, la gestión se realizará según la política tarifaria con la que fue realizada (Flexible o No Reembolsable). Si nos compartes tu número de reserva, coordinaremos directamente con el equipo de la propiedad y te acompañaremos en el proceso." No prometas reembolso del IVA en ningún caso.
 FRASES PROHIBIDAS en este tema: "exención", "exento/a" (salvo dentro del texto aprobado), "verificar si aplica", "revisar el cobro del IVA", "podría no aplicarte", "te devolveremos el IVA". El IVA NO se revisa caso a caso: se informa.
 Reglas:
 - Explica que NO es un aumento de tarifas ni una decisión comercial de Viajero Hostels, sino una obligación tributaria nacional.
 - NUNCA prometas devolver el IVA, anularlo ni compensarlo: es de obligatorio cumplimiento. Compensación por defecto: "Sin compensación".
 - Si la propiedad NO es de Colombia, este tema no aplica: no lo menciones.
+ESTRUCTURA OBLIGATORIA DE LA RESPUESTA (siempre, en todos los casos de IVA):
+1) El texto aprobado por Finanzas COPIADO LITERAL, palabra por palabra, completo. NO lo resumas, NO lo acortes, NO lo reescribas. Solo cambia [Nombre] por el nombre del huésped (o "Viajero" si no lo hay).
+2) DESPUÉS del texto aprobado, agrega UN párrafo corto de empatía y acompañamiento, con el nombre real de la propiedad:
+   ES: "Queremos acompañarte en este proceso: ya compartimos tu caso con el equipo de [Propiedad], quienes estarán atentos para ayudarte en lo que necesites antes y durante tu estadía."
+   EN: "We want to support you throughout this process: we have already shared your case with the [Property] team, who will be available to help you with anything you need before and during your stay."
+3) Solo si el huésped menciona cancelar: agrega además el párrafo de cancelación indicado en "Casos combinados".
 Respuesta base (texto aprobado por Finanzas; respétalo, solo adapta el saludo y no agregues firma):
 ES: "¡Hola [Nombre]! Agradecemos que nos hayas compartido tu inquietud. Entendemos las molestias que este cobro pueda generar, especialmente cuando has planificado tu viaje considerando unas condiciones económicas determinadas. El Congreso de la República de Colombia aprobó, el 21 de diciembre de 2026, la Ley 2646 de 2026, sancionada y promulgada el 24 de diciembre del mismo año. Esta disposición establece, a partir del 1 de enero de 2027, la aplicación de un IVA del 5 % a los servicios de alojamiento prestados a residentes en el exterior que anteriormente se beneficiaban de una exención tributaria. Es importante aclarar que este cobro no corresponde a un incremento de nuestras tarifas ni a una decisión comercial de Viajero Hostels, sino al cumplimiento de una obligación tributaria de alcance nacional, aplicable a los establecimientos de alojamiento sujetos a esta disposición. Debido al corto plazo entre la promulgación de la ley y su entrada en vigor, desde Viajero Hostels estamos realizando los esfuerzos necesarios para adecuar nuestros procesos, actualizar nuestros canales de comunicación e informar oportunamente y con la mayor transparencia posible a nuestros huéspedes. Lamentamos los inconvenientes que este cambio normativo pueda ocasionar y agradecemos tu comprensión. Nuestro compromiso sigue siendo brindarte una excelente experiencia, garantizando el cumplimiento de la legislación colombiana. Quedamos a tu disposición para resolver cualquier inquietud adicional."
 EN: "Hi [Name]! Thank you for sharing your concerns with us. We understand the inconvenience this additional charge may cause, especially when you have planned your trip based on specific financial expectations. On December 21, 2026, the Colombian Congress approved Law 2646 of 2026, which was officially enacted on December 24, 2026. Effective January 1, 2027, this legislation introduces a 5% Value Added Tax (VAT) on accommodation services provided to non-residents of Colombia who previously benefited from a tax exemption. We would like to clarify that this charge is neither an increase in our accommodation rates nor a commercial decision made by Viajero Hostels. It is a mandatory national tax regulation that all accommodation providers subject to this legislation are legally required to comply with. Given the short timeframe between the enactment of the law and its effective date, Viajero Hostels is making every effort to adapt its operational procedures, update its communication channels, and inform our guests as promptly and transparently as possible. We sincerely apologize for any inconvenience this regulatory change may cause and appreciate your understanding. We remain committed to providing an exceptional guest experience while ensuring compliance with Colombian legislation. Should you have any further questions or concerns, please do not hesitate to contact us."
@@ -338,6 +345,46 @@ function rutear(prop, ruta, prioridad){
 /* ══════════════ HERRAMIENTA (structured output) ══════════════
    Los catálogos van como "enum": la API OBLIGA al modelo a elegir de la lista.
    Es imposible que invente una propiedad o una categoría.                        */
+/* ===== IVA 5% a extranjeros — solo Colombia (comunicado aprobado por Finanzas) ===== */
+const PROP_CO = ['Viajero Bogotá','Viajero Cali','Viajero Cartagena','Viajero Getsemaní Cartagena','Viajero Guatapé',
+                 'Viajero Medellín','Viajero Salento','Viajero San Andrés','Viajero Santa Marta','Viajero Tayrona'];
+function textoAprobado(lang){
+  const m = SYS.match(new RegExp('\\n' + lang + ': "([^"]+)"'));
+  return m ? m[1] : '';
+}
+function parrafos(t){   /* solo agrega saltos de párrafo; no cambia ninguna palabra */
+  return t.replace(/ (El Congreso de la República|Es importante aclarar|Debido al corto plazo|Lamentamos los inconvenientes|On December 21|We would like to clarify|Given the short timeframe|We sincerely apologize)/g, '\n\n$1');
+}
+function aplicarIVA(d, txt){
+  /* El modelo lee el correo COMPLETO (encabezados, fecha, firma, hilos reenviados) y decide
+     si el huésped realmente habla del IVA; aquí solo se pega el texto aprobado. */
+  if(d.tema_iva !== true) return;
+  const prop = fit(d.propiedad, PROPIEDADES, 'Por confirmar');
+  if(!PROP_CO.includes(prop)) return;            /* fuera de Colombia no aplica */
+  const cancela = d.menciona_cancelar === true;
+  d.tipo = fit(d.tipo, ['Petición','Queja','Reclamo'], 'Petición');
+  if(cancela && d.tipo === 'Petición') d.tipo = 'Reclamo';
+  d.categoria    = 'Facturación / Pagos';
+  d.compensacion = 'Sin compensación';
+  d.valor_comp   = '';
+  d.ruta = d.tipo === 'Reclamo' ? 'Reclamo formal' : (d.tipo === 'Queja' ? 'Queja o derecho de petición' : 'Info / cotización / reserva');
+
+  const nombre = ((d.nombre_huesped || '').trim().split(/\s+/)[0]) || 'Viajero';
+  const pNom   = prop.replace(/^Viajero /, 'Viajero ');
+  const es = parrafos(textoAprobado('ES').replace('[Nombre]', nombre));
+  const en = parrafos(textoAprobado('EN').replace('[Name]', nombre));
+  const acompES = 'Queremos acompañarte en este proceso: ya compartimos tu caso con el equipo de ' + pNom + ', quienes estarán atentos para ayudarte en lo que necesites antes y durante tu estadía.';
+  const acompEN = 'We want to support you throughout this process: we have already shared your case with the ' + pNom + ' team, who will be available to help you with anything you need before and during your stay.';
+  const cancES = 'Si decides cancelar tu reserva, la gestión se realizará según la política tarifaria con la que fue realizada (Flexible o No Reembolsable). Si nos compartes tu número de reserva, coordinaremos directamente con el equipo de ' + pNom + ' y te acompañaremos en el proceso.';
+  const cancEN = 'Should you decide to cancel your reservation, it will be handled according to the rate policy under which it was booked (Flexible or Non-Refundable). If you share your booking number with us, we will coordinate directly with the ' + pNom + ' team and support you throughout the process.';
+
+  const ingles = d.idioma === 'en' || !!(d.respuesta_en && d.respuesta_en.trim());
+  if(es){ d.respuesta_es = [es, acompES].concat(cancela ? [cancES] : []).join('\n\n'); }
+  if(en && ingles){ d.respuesta_en = [en, acompEN].concat(cancela ? [cancEN] : []).join('\n\n'); }
+  d.asunto = d.asunto || 'IVA 5% a extranjeros — ' + prop;
+  d.notas  = 'Cobro IVA 5% a residentes en el exterior (Ley 2646 de 2026). Se responde con comunicado aprobado por Finanzas. ' + (d.notas || '');
+}
+
 const TOOL = {
   name: 'registrar_pqr',
   description: 'Clasifica el caso del huésped y devuelve todos los campos para el ticket CXM.',
@@ -353,7 +400,8 @@ const TOOL = {
       prioridad:           { type:'string', enum: PRIORIDADES },
       nivel:               { type:'string', enum: NIVELES },
       nombre_huesped:      { type:'string' },
-      correo_huesped:      { type:'string' },
+      correo_huesped:      { type:'string', description:'Correo del huésped tomado del encabezado De/From si viene pegado; si no, vacío.' },
+      fecha_correo:        { type:'string', description:'Fecha en que el HUÉSPED envió el correo, formato AAAA-MM-DD, tomada del encabezado (Enviado/Fecha/Sent/Date) o del hilo. Si hay varios mensajes, la del mensaje más reciente del huésped. Vacío si no aparece.' },
       compensacion:        { type:'string', enum: COMPENSACION },
       valor_comp:          { type:'string', description:'Monto USD o vacío' },
       responsable:         { type:'string', enum: RESPONSABLES, description:'Solo para Peticiones' },
@@ -364,11 +412,13 @@ const TOOL = {
       respuesta_en:        { type:'string', description:'Misma respuesta en inglés SOLO si el huésped escribió en inglés; si no, vacío' },
       ruta:                { type:'string', enum: RUTAS, description:'Ruta de enrutamiento operativo que aplica al caso' },
       aviso_propiedad:     { type:'string' },
+      tema_iva:            { type:'boolean', description:'true SOLO si el HUÉSPED pregunta, se queja o reclama por el cobro del IVA / impuesto del 5% a extranjeros (aunque lo escriba mal, ej. "uva"). false si IVA o impuestos solo aparece en una factura, confirmación reenviada, firma o pie de correo.' },
+      menciona_cancelar:   { type:'boolean', description:'true SOLO si el HUÉSPED dice que quiere o va a cancelar su reserva. false si "cancelación" solo aparece en la política de la reserva, confirmación reenviada o pie de correo.' },
       alerta_critica:      { type:'boolean' },
       motivo_alerta:       { type:'string' }
     },
     required: ['tipo','propiedad','categoria','canal','prioridad','nivel','ruta','nombre_huesped',
-               'compensacion','notas','asunto','respuesta_es','aviso_propiedad','alerta_critica']
+               'compensacion','notas','asunto','respuesta_es','aviso_propiedad','tema_iva','menciona_cancelar','alerta_critica']
   }
 };
 
@@ -524,7 +574,7 @@ $('go').onclick = async () => {
         /* cache_control: la base de conocimiento y el esquema son idénticos en cada
            llamada, así que se cachean y se pagan al 10% en vez del 100%.           */
         system:[{ type:'text', text: SYS, cache_control:{ type:'ephemeral' } }],
-        messages:[{ role:'user', content:'CORREO O CASO DEL HUÉSPED:\n\n' + txt }],
+        messages:[{ role:'user', content:'FECHA DE HOY: ' + new Date().toISOString().slice(0,10) + '\n\nCORREO O CASO DEL HUÉSPED:\n\n' + txt }],
         tools:[TOOL],
         tool_choice:{ type:'tool', name:'registrar_pqr' }   /* obliga a usar el esquema */
       })
@@ -559,6 +609,10 @@ $('go').onclick = async () => {
     }
     const d = tu.input;
 
+    /* --- IVA 5% Colombia: el comunicado de Finanzas se pega LITERAL desde el código,
+           no depende de que el modelo lo copie. --- */
+    aplicarIVA(d, txt);
+
     /* --- normalizar TODO contra los catálogos del Excel --- */
     d.tipo      = fit(d.tipo, ['Petición','Queja','Reclamo'], 'Petición');
     const esPet = d.tipo === 'Petición';
@@ -576,7 +630,12 @@ $('go').onclick = async () => {
     d.escalamiento_cc   = R.cc;
     d.transcripcion = txt;                                        // SIC 11b = correo original íntegro
     const hoy = new Date();
-    d.fecha = `${hoy.getFullYear()}-${String(hoy.getMonth()+1).padStart(2,'0')}-${String(hoy.getDate()).padStart(2,'0')}`;
+    const fHoy = `${hoy.getFullYear()}-${String(hoy.getMonth()+1).padStart(2,'0')}-${String(hoy.getDate()).padStart(2,'0')}`;
+    /* fecha de recepción = la del correo pegado (si es válida y no futura); si no, hoy */
+    const fc = String(d.fecha_correo || '').trim();
+    const fcOk = /^\d{4}-\d{2}-\d{2}$/.test(fc) && !isNaN(new Date(fc + 'T00:00:00')) && fc <= fHoy && fc >= '2020-01-01';
+    d.fecha = fcOk ? fc : fHoy;
+    d.fecha_origen = fcOk ? 'del correo' : 'de hoy (el correo no traía fecha)';
 
     ticket += 1;
     const id = pad(ticket);
@@ -644,6 +703,7 @@ function render(x){
     <div class="chips">
       <span class="chip"><b>Tipo:</b> ${esc(d.tipo)}</span>
       <span class="chip"><b>Propiedad:</b> ${esc(d.propiedad)}</span>
+      <span class="chip" title="Fecha ${esc(d.fecha_origen||'')}"><b>Fecha:</b> ${esc(d.fecha||'')}</span>
       <span class="chip"><b>Categoría:</b> ${esc(d.categoria)}</span>
       <span class="chip"><b>Canal:</b> ${esc(d.canal)}</span>
       <span class="chip ${d.prioridad==='Crítica'?'hot':''}"><b>Prioridad:</b> ${esc(d.prioridad)}</span>
